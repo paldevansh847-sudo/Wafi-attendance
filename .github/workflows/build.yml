@@ -1,0 +1,51 @@
+name: Build Wafi Media APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y \
+            build-essential git zip unzip \
+            gettext autoconf automake libtool \
+            pkg-config cmake m4 \
+            libncurses5-dev libncursesw5-dev \
+            zlib1g-dev libssl-dev libsqlite3-dev \
+            libgdbm-dev liblzma-dev libffi-dev \
+            libgdbm-compat-dev tk-dev \
+            openjdk-17-jdk
+
+      - name: Install Python Dependencies
+        run: |
+          pip install --upgrade pip setuptools wheel
+          pip install buildozer==1.5.0
+          pip install cython==0.29.33
+
+      - name: Build APK with Buildozer
+        run: |
+          buildozer -v android debug
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: WAFI-MEDIA-APK
+          path: bin/*.apk
+          if-no-files-found: error

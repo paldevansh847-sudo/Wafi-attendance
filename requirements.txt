@@ -1,0 +1,10 @@
+opencv-python
+face_recognition
+numpy
+pandas
+pickle-mixin
+geopy
+requests
+pyttsx3
+pillow
+flet
